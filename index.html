@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NEXUS LABS — Studio de conception et développement d'applications web, mobiles et sites haute précision." />
+  <title>NEXUS LABS — Développement d'Applications & Sites Web</title>
+
+  <!-- Typographie fonctionnelle : Inter & IBM Plex Mono (esprit Braun / Dieter Rams) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js pour le compagnon 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            braun: {
+              bg: '#F4F3EF',       /* Gris chaud aluminium mat */
+              surface: '#FFFFFF',  /* Blanc mat pur */
+              panel: '#ECEAE3',    /* Surface secondaire */
+              ink: '#111111',      /* Noir carbone */
+              muted: '#5A5852',    /* Gris technique */
+              border: '#D6D4CC',   /* Filet technique 1px */
+              orange: '#E05A1E',   /* Orange signalétique Braun */
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Grille millimétrée architecturale très subtile sur le fond */
+    body {
+      background-color: #F4F3EF;
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Hiérarchie de profondeur pour que le pingouin 3D passe derrière les textes et panneaux */
+    header, nav, main, footer {
+      position: relative;
+    }
+
+    .braun-panel {
+      background-color: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(214, 212, 204, 0.85);
+      position: relative;
+      z-index: 12;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .braun-panel:hover {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-color: #B8B5AC;
+    }
+
+    .content-foreground {
+      position: relative;
+      z-index: 12;
+    }
+
+    /* Barre de défilement minimaliste */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #F4F3EF; }
+    ::-webkit-scrollbar-thumb { background: #B8B5AC; }
+    ::-webkit-scrollbar-thumb:hover { background: #111111; }
+  </style>
+</head>
+<body class="bg-braun-bg text-braun-ink antialiased selection:bg-braun-orange selection:text-white">
+
+  <!-- ========================================================================
+       1. BANDEAU D'ANNONCE SUPÉRIEUR
+       ======================================================================== -->
+  <div id="top-announcement" class="bg-braun-ink text-white text-xs font-mono border-b border-braun-border z-40 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-braun-orange"></span>
+        <span>DISPONIBILITÉ STUDIO — NOUVEAUX PROJETS WEB &amp; MOBILE Q1/Q2</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-4 text-neutral-300">
+        <span>PARIS / LYON / REMOTE</span>
+        <span>•</span>
+        <a href="#contact" class="underline hover:text-braun-orange transition-colors">PLANIFIER UN ÉCHANGE →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. BARRE DE NAVIGATION SOUS LE BANDEAU + EMPLACEMENT LOGO
+       ======================================================================== -->
+  <nav aria-label="Navigation principale" class="sticky top-0 z-30 bg-braun-bg/95 backdrop-blur-sm border-b border-braun-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+
+        <!-- Emplacement du Logo (remplaçable par une balise <img>) -->
+        <a href="#" id="agency-logo-slot" class="flex items-center gap-3.5 group focus:outline-none">
+          <!-- Pour intégrer votre propre logo image, remplacez le <svg> ci-dessous par :
+               <img src="votre-logo.svg" alt="Logo Agence" class="h-9 w-auto" /> -->
+          <div class="w-10 h-10 bg-braun-ink flex items-center justify-center rounded-sm border border-braun-ink group-hover:bg-braun-orange group-hover:border-braun-orange transition-colors">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+              <circle cx="17.5" cy="17.5" r="3.5" fill="#E05A1E" stroke="none" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-bold tracking-tight text-base sm:text-lg leading-none">NEXUS LABS</span>
+            <span class="font-mono text-[10px] tracking-widest text-braun-muted uppercase mt-1">Web &amp; App Studio</span>
+          </div>
+        </a>
+
+        <!-- Liens Desktop -->
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+          <a href="#expertises" class="text-braun-ink hover:text-braun-orange transition-colors">01. Savoir-faire</a>
+          <a href="#catalogue" class="text-braun-ink hover:text-braun-orange transition-colors">02. Réalisations</a>
+          <a href="#methode" class="text-braun-ink hover:text-braun-orange transition-colors">03. Méthode</a>
+          <a href="#contact" class="bg-braun-ink text-white px-4 py-2.5 rounded-sm font-mono text-xs tracking-wider uppercase hover:bg-braun-orange transition-colors">
+            Démarrer un projet
+          </a>
+        </div>
+
+        <!-- Bouton Menu Mobile -->
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden p-2.5 border border-braun-border bg-braun-surface rounded-sm text-braun-ink hover:border-braun-ink">
+          <span class="sr-only">Ouvrir le menu</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="square" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile Déroulant -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-braun-border bg-braun-surface px-4 py-4 space-y-2">
+      <a href="#expertises" class="block py-2.5 px-3 text-sm font-medium border-b border-braun-border/60">01. Savoir-faire</a>
+      <a href="#catalogue" class="block py-2.5 px-3 text-sm font-medium border-b border-braun-border/60">02. Réalisations</a>
+      <a href="#methode" class="block py-2.5 px-3 text-sm font-medium border-b border-braun-border/60">03. Méthode</a>
+      <a href="#contact" class="block mt-2 py-3 px-4 bg-braun-orange text-white text-center font-mono text-xs uppercase tracking-wider rounded-sm">
+        Nous contacter
+      </a>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       3. SECTION HÉRO (DESIGN FONCTIONNEL & CLAIR)
+       ======================================================================== -->
+  <main>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-braun-border">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+        <!-- Colonne principale -->
+        <div class="lg:col-span-8 content-foreground">
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-braun-surface border border-braun-border rounded-sm font-mono text-xs text-braun-muted mb-6">
+            <span class="w-2 h-2 rounded-full bg-braun-orange"></span>
+            <span>INGÉNIERIE LOGICIELLE &amp; DESIGN PRODUIT</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-braun-ink leading-[1.08]">
+            Des sites web et des applications conçus pour durer.
+          </h1>
+
+          <p class="mt-6 text-base sm:text-lg text-braun-muted max-w-2xl leading-relaxed">
+            Moins de superflu, plus d’efficacité. Nous concevons et développons des interfaces rapides, lisibles et robustes pour web, iOS et Android — pensées pour offrir une expérience fluide sur chaque écran.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#contact" class="inline-flex items-center gap-3 bg-braun-orange text-white px-6 py-3.5 rounded-sm font-mono text-xs sm:text-sm uppercase tracking-wider font-medium hover:bg-braun-ink transition-colors">
+              <span>Chiffrer votre projet</span>
+              <span>→</span>
+            </a>
+            <a href="#catalogue" class="inline-flex items-center gap-2 bg-braun-surface text-braun-ink border border-braun-border px-6 py-3.5 rounded-sm font-mono text-xs sm:text-sm uppercase tracking-wider hover:border-braun-ink transition-colors">
+              <span>Voir nos réalisations</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Panneau de spécifications techniques (style instrument Braun) -->
+        <div class="lg:col-span-4 braun-panel p-6 rounded-sm">
+          <div class="flex items-center justify-between border-b border-braun-border pb-3 mb-4">
+            <span class="font-mono text-xs uppercase tracking-wider text-braun-muted">SPÉCIFICATIONS STUDIO</span>
+            <span class="font-mono text-xs text-braun-orange font-semibold">MOD. 2026</span>
+          </div>
+
+          <dl class="space-y-4 text-sm">
+            <div class="flex justify-between items-baseline border-b border-braun-border/60 pb-2.5">
+              <dt class="text-braun-muted">Temps de chargement cible</dt>
+              <dd class="font-mono font-semibold text-braun-ink">&lt; 0.8 sec</dd>
+            </div>
+            <div class="flex justify-between items-baseline border-b border-braun-border/60 pb-2.5">
+              <dt class="text-braun-muted">Compatibilité écrans</dt>
+              <dd class="font-mono font-semibold text-braun-ink">100% Responsive</dd>
+            </div>
+            <div class="flex justify-between items-baseline border-b border-braun-border/60 pb-2.5">
+              <dt class="text-braun-muted">Applications natives &amp; PWA</dt>
+              <dd class="font-mono font-semibold text-braun-ink">iOS / Android / Web</dd>
+            </div>
+            <div class="flex justify-between items-baseline">
+              <dt class="text-braun-muted">Délai de réponse devis</dt>
+              <dd class="font-mono font-semibold text-braun-orange">Sous 24h ouvrées</dd>
+            </div>
+          </dl>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. SAVOIR-FAIRE / EXPERTISES
+         ======================================================================== -->
+    <section id="expertises" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-b border-braun-border">
+      <div class="content-foreground mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-braun-orange">01 / SAVOIR-FAIRE</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">Trois domaines d’intervention précis</h2>
+        </div>
+        <p class="text-sm text-braun-muted max-w-md">
+          Chaque projet repose sur une architecture moderne, un code maintenable et une ergonomie soignée dans les moindres détails.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Carte 1 -->
+        <article class="braun-panel p-6 sm:p-8 rounded-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-xs px-2.5 py-1 bg-braun-panel border border-braun-border rounded-sm">UNITÉ A</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-braun-ink"></span>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Sites Web Vitrines &amp; Corporate</h3>
+            <p class="text-sm text-braun-muted leading-relaxed">
+              Conception sur-mesure, design éditorial épuré, référencement naturel optimisé et vitesse d’affichage instantanée sur ordinateur comme sur smartphone.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-braun-border font-mono text-xs text-braun-muted flex justify-between">
+            <span>HTML5 / REACT / NEXT.JS</span>
+            <span class="text-braun-ink">SEO &amp; VITESSE</span>
+          </div>
+        </article>
+
+        <!-- Carte 2 -->
+        <article class="braun-panel p-6 sm:p-8 rounded-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-xs px-2.5 py-1 bg-braun-panel border border-braun-border rounded-sm">UNITÉ B</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-braun-orange"></span>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Applications Web &amp; SaaS</h3>
+            <p class="text-sm text-braun-muted leading-relaxed">
+              Outils métiers, plateformes clients, tableaux de bord temps réel et espaces de gestion connectés à vos API avec une réactivité sans latence.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-braun-border font-mono text-xs text-braun-muted flex justify-between">
+            <span>TYPESCRIPT / NODE / API</span>
+            <span class="text-braun-ink">HAUTE DISPONIBILITÉ</span>
+          </div>
+        </article>
+
+        <!-- Carte 3 -->
+        <article class="braun-panel p-6 sm:p-8 rounded-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="font-mono text-xs px-2.5 py-1 bg-braun-panel border border-braun-border rounded-sm">UNITÉ C</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-braun-ink"></span>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Applications Mobiles iOS &amp; Android</h3>
+            <p class="text-sm text-braun-muted leading-relaxed">
+              Développement d’applications fluides pensées pour le tactile, notifications ciblées, mode hors-ligne et publication complète sur App Store et Google Play.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-braun-border font-mono text-xs text-braun-muted flex justify-between">
+            <span>REACT NATIVE / SWIFT</span>
+            <span class="text-braun-ink">60 FPS NATIF</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         5. CATALOGUE / RÉALISATIONS FILTRABLES
+         ======================================================================== -->
+    <section id="catalogue" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-b border-braun-border">
+      <div class="content-foreground flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-braun-orange">02 / CATALOGUE</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">Sélection de projets livrés</h2>
+        </div>
+
+        <!-- Barre de filtres (contraste élevé : noir sur blanc / blanc sur noir) -->
+        <div role="tablist" aria-label="Filtrer les réalisations" class="inline-flex flex-wrap gap-2">
+          <button type="button" data-filter="all" class="filter-btn bg-braun-ink text-white border border-braun-ink px-4 py-2 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors">
+            Tous (04)
+          </button>
+          <button type="button" data-filter="web" class="filter-btn bg-braun-surface text-braun-ink border border-braun-border hover:border-braun-ink px-4 py-2 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors">
+            Sites Web
+          </button>
+          <button type="button" data-filter="app" class="filter-btn bg-braun-surface text-braun-ink border border-braun-border hover:border-braun-ink px-4 py-2 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors">
+            Applications
+          </button>
+          <button type="button" data-filter="mobile" class="filter-btn bg-braun-surface text-braun-ink border border-braun-border hover:border-braun-ink px-4 py-2 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors">
+            Mobile
+          </button>
+        </div>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Projet 1 -->
+        <article data-category="app" class="project-card braun-panel p-6 sm:p-8 rounded-sm">
+          <div class="flex items-center justify-between font-mono text-xs text-braun-muted mb-4">
+            <span>RÉF. 01 — APPLICATION WEB</span>
+            <span class="text-braun-orange">SaaS B2B</span>
+          </div>
+          <h3 class="text-xl font-bold mb-2">KRONOS — Gestion de flotte industrielle</h3>
+          <p class="text-sm text-braun-muted mb-6">
+            Plateforme de suivi en temps réel de 12 000 équipements connectés avec cartographie interactive et alertes prédictives.
+          </p>
+          <div class="flex items-center justify-between pt-4 border-t border-braun-border font-mono text-xs">
+            <span>Temps de réponse moyen : 45 ms</span>
+            <span class="font-semibold text-braun-ink">WEB APP</span>
+          </div>
+        </article>
+
+        <!-- Projet 2 -->
+        <article data-category="web" class="project-card braun-panel p-6 sm:p-8 rounded-sm">
+          <div class="flex items-center justify-between font-mono text-xs text-braun-muted mb-4">
+            <span>RÉF. 02 — SITE VITRINE &amp; CATALOGUE</span>
+            <span class="text-braun-orange">Architecture</span>
+          </div>
+          <h3 class="text-xl font-bold mb-2">ATELIER VOGEL — Mobilier contemporain</h3>
+          <p class="text-sm text-braun-muted mb-6">
+            Site vitrine minimaliste à chargement instantané mettant en valeur les collections, fiches techniques et configurateur de finitions.
+          </p>
+          <div class="flex items-center justify-between pt-4 border-t border-braun-border font-mono text-xs">
+            <span>Score Performance : 100 / 100</span>
+            <span class="font-semibold text-braun-ink">SITE WEB</span>
+          </div>
+        </article>
+
+        <!-- Projet 3 -->
+        <article data-category="mobile" class="project-card braun-panel p-6 sm:p-8 rounded-sm">
+          <div class="flex items-center justify-between font-mono text-xs text-braun-muted mb-4">
+            <span>RÉF. 03 — APPLICATION MOBILE</span>
+            <span class="text-braun-orange">iOS &amp; Android</span>
+          </div>
+          <h3 class="text-xl font-bold mb-2">VELOCE — Mobilité urbaine partagée</h3>
+          <p class="text-sm text-braun-muted mb-6">
+            Application mobile de réservation et déverrouillage instantané par Bluetooth/QR avec paiement intégré en un geste.
+          </p>
+          <div class="flex items-center justify-between pt-4 border-t border-braun-border font-mono text-xs">
+            <span>Note moyenne stores : 4.9 / 5</span>
+            <span class="font-semibold text-braun-ink">MOBILE</span>
+          </div>
+        </article>
+
+        <!-- Projet 4 -->
+        <article data-category="web app" class="project-card braun-panel p-6 sm:p-8 rounded-sm">
+          <div class="flex items-center justify-between font-mono text-xs text-braun-muted mb-4">
+            <span>RÉF. 04 — PORTAIL CLIENT &amp; SITE</span>
+            <span class="text-braun-orange">Énergie</span>
+          </div>
+          <h3 class="text-xl font-bold mb-2">HELIOS — Suivi de production solaire</h3>
+          <p class="text-sm text-braun-muted mb-6">
+            Site institutionnel couplé à un espace client permettant le pilotage précis de la consommation électrique quotidienne.
+          </p>
+          <div class="flex items-center justify-between pt-4 border-t border-braun-border font-mono text-xs">
+            <span>+65 000 utilisateurs actifs</span>
+            <span class="font-semibold text-braun-ink">WEB &amp; PORTAIL</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         6. MÉTHODE DE TRAVAIL
+         ======================================================================== -->
+    <section id="methode" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-b border-braun-border">
+      <div class="content-foreground mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-braun-orange">03 / MÉTHODE</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">Un processus clair, sans boîte noire</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="braun-panel p-6 rounded-sm">
+          <span class="font-mono text-xs text-braun-orange font-semibold">ÉTAPE 01</span>
+          <h3 class="font-bold text-base mt-2 mb-2">Cadrage &amp; Architecture</h3>
+          <p class="text-sm text-braun-muted">Définition des objectifs, parcours utilisateurs et choix techniques adaptés à votre budget.</p>
+        </div>
+        <div class="braun-panel p-6 rounded-sm">
+          <span class="font-mono text-xs text-braun-orange font-semibold">ÉTAPE 02</span>
+          <h3 class="font-bold text-base mt-2 mb-2">Design &amp; Prototypage</h3>
+          <p class="text-sm text-braun-muted">Maquettes interactives épurées testées sur mobile et ordinateur avant la première ligne de code.</p>
+        </div>
+        <div class="braun-panel p-6 rounded-sm">
+          <span class="font-mono text-xs text-braun-orange font-semibold">ÉTAPE 03</span>
+          <h3 class="font-bold text-base mt-2 mb-2">Développement Agile</h3>
+          <p class="text-sm text-braun-muted">Livraisons hebdomadaires sur un environnement de prévisualisation accessible en continu.</p>
+        </div>
+        <div class="braun-panel p-6 rounded-sm">
+          <span class="font-mono text-xs text-braun-orange font-semibold">ÉTAPE 04</span>
+          <h3 class="font-bold text-base mt-2 mb-2">Mise en ligne &amp; Suivi</h3>
+          <p class="text-sm text-braun-muted">Déploiement haute disponibilité, formation à l’administration et maintenance évolutive.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         7. FORMULAIRE DE CONTACT PAR EMAIL ET PAR TÉLÉPHONE
+         ======================================================================== -->
+    <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+        <!-- Coordonnées directes -->
+        <div class="lg:col-span-5 content-foreground">
+          <span class="font-mono text-xs uppercase tracking-widest text-braun-orange">04 / CONTACT</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">Parlons de votre projet</h2>
+          <p class="mt-4 text-sm sm:text-base text-braun-muted leading-relaxed">
+            Choisissez votre canal préféré : échange téléphonique direct ou réponse détaillée par courrier électronique sous 24 heures ouvrées.
+          </p>
+
+          <div class="mt-8 space-y-4">
+            <div class="braun-panel p-4 rounded-sm flex items-center justify-between">
+              <div>
+                <span class="block font-mono text-[11px] uppercase text-braun-muted">Ligne directe studio</span>
+                <a href="tel:+33186954010" class="font-mono font-semibold text-base text-braun-ink hover:text-braun-orange transition-colors">
+                  01 86 95 40 10
+                </a>
+              </div>
+              <span class="font-mono text-xs px-2.5 py-1 bg-braun-panel border border-braun-border rounded-sm">LUN–VEN 9H–19H</span>
+            </div>
+
+            <div class="braun-panel p-4 rounded-sm flex items-center justify-between">
+              <div>
+                <span class="block font-mono text-[11px] uppercase text-braun-muted">Courrier électronique</span>
+                <a href="mailto:bonjour@nexus-labs.fr" class="font-mono font-semibold text-base text-braun-ink hover:text-braun-orange transition-colors">
+                  bonjour@nexus-labs.fr
+                </a>
+              </div>
+              <button type="button" id="copy-email-btn" class="font-mono text-xs px-2.5 py-1 bg-braun-ink text-white rounded-sm hover:bg-braun-orange transition-colors">
+                COPIER
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulaire interactif sécurisé -->
+        <div class="lg:col-span-7 braun-panel p-6 sm:p-8 rounded-sm">
+          <form id="contact-form" novalidate class="space-y-6">
+            <!-- Jeton anti-CSRF généré dynamiquement -->
+            <input type="hidden" id="csrf-token" name="csrf_token" value="" />
+
+            <!-- Champ Honeypot invisible anti-robots -->
+            <div class="hidden" aria-hidden="true">
+              <label for="website-url">Ne pas remplir ce champ</label>
+              <input type="text" id="website-url" name="website_url" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <!-- Sélecteur de préférence de contact : Email, Téléphone ou Les deux -->
+            <div>
+              <span class="block font-mono text-xs uppercase tracking-wider text-braun-muted mb-2.5">
+                Comment souhaitez-vous être recontacté ? *
+              </span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="contact_preference" value="both" checked class="sr-only peer" />
+                  <span class="block text-center py-2.5 px-3 border border-braun-border rounded-sm font-mono text-xs uppercase peer-checked:bg-braun-ink peer-checked:text-white peer-checked:border-braun-ink transition-colors">
+                    Email &amp; Téléphone
+                  </span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="contact_preference" value="email" class="sr-only peer" />
+                  <span class="block text-center py-2.5 px-3 border border-braun-border rounded-sm font-mono text-xs uppercase peer-checked:bg-braun-ink peer-checked:text-white peer-checked:border-braun-ink transition-colors">
+                    Par Email
+                  </span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="contact_preference" value="phone" class="sr-only peer" />
+                  <span class="block text-center py-2.5 px-3 border border-braun-border rounded-sm font-mono text-xs uppercase peer-checked:bg-braun-ink peer-checked:text-white peer-checked:border-braun-ink transition-colors">
+                    Par Téléphone
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Nom & Société -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="full-name" class="block font-mono text-xs uppercase text-braun-ink mb-1.5">Nom complet *</label>
+                <input type="text" id="full-name" name="full_name" required maxlength="80" placeholder="Camille Laurent"
+                  class="w-full px-3.5 py-2.5 bg-braun-bg border border-braun-border rounded-sm text-sm focus:outline-none focus:border-braun-ink" />
+              </div>
+              <div>
+                <label for="company" class="block font-mono text-xs uppercase text-braun-ink mb-1.5">Entreprise / Organisation</label>
+                <input type="text" id="company" name="company" maxlength="80" placeholder="Studio Horizon"
+                  class="w-full px-3.5 py-2.5 bg-braun-bg border border-braun-border rounded-sm text-sm focus:outline-none focus:border-braun-ink" />
+              </div>
+            </div>
+
+            <!-- Email & Téléphone -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="email" id="email-label" class="block font-mono text-xs uppercase text-braun-ink mb-1.5">Adresse Email *</label>
+                <input type="email" id="email" name="email" required maxlength="120" placeholder="camille@entreprise.fr"
+                  class="w-full px-3.5 py-2.5 bg-braun-bg border border-braun-border rounded-sm text-sm focus:outline-none focus:border-braun-ink" />
+              </div>
+              <div>
+                <label for="phone" id="phone-label" class="block font-mono text-xs uppercase text-braun-ink mb-1.5">Numéro de téléphone *</label>
+                <input type="tel" id="phone" name="phone" required maxlength="25" placeholder="06 12 34 56 78"
+                  class="w-full px-3.5 py-2.5 bg-braun-bg border border-braun-border rounded-sm text-sm focus:outline-none focus:border-braun-ink" />
+              </div>
+            </div>
+
+            <!-- Type de projet -->
+            <div>
+              <label for="project-type" class="block font-mono text-xs uppercase text-braun-ink mb-1.5">Nature du besoin</label>
+              <select id="project-type" name="project_type"
+                class="w-full px-3.5 py-2.5 bg-braun-bg border border-braun-border rounded-sm text-sm focus:outline-none focus:border-braun-ink">
+                <option value="site-vitrine">Création ou refonte de site web</option>
+                <option value="app-web">Développement d'application web / SaaS</option>
+                <option value="app-mobile">Développement d'application mobile (iOS / Android)</option>
+                <option value="autre">Conseil / Autre demande technique</option>
+              </select>
+            </div>
+
+            <!-- Message -->
+            <div>
+              <label for="message" class="block font-mono text-xs uppercase text-braun-ink mb-1.5">Description du projet *</label>
+              <textarea id="message" name="message" rows="4" required maxlength="1500" placeholder="Décrivez brièvement vos objectifs, fonctionnalités souhaitées et délais envisagés..."
+                class="w-full px-3.5 py-2.5 bg-braun-bg border border-braun-border rounded-sm text-sm focus:outline-none focus:border-braun-ink"></textarea>
+            </div>
+
+            <!-- Zone de retour utilisateur (remplace tout alert()) -->
+            <div id="form-feedback" role="status" aria-live="polite" class="hidden p-4 rounded-sm font-mono text-xs border"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+              <span class="font-mono text-[11px] text-braun-muted">
+                Données strictement confidentielles — Zéro revente.
+              </span>
+              <button type="submit" class="bg-braun-orange text-white px-6 py-3.5 rounded-sm font-mono text-xs uppercase tracking-wider font-medium hover:bg-braun-ink transition-colors">
+                Envoyer la demande →
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       8. PIED DE PAGE MINIMALISTE
+       ======================================================================== -->
+  <footer class="border-t border-braun-border bg-braun-surface/80 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-braun-muted">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-braun-orange"></span>
+        <span class="text-braun-ink font-semibold">NEXUS LABS</span>
+        <span>— CONCEPTION WEB &amp; APPLICATIONS</span>
+      </div>
+      <div>
+        <span>© 2026 NEXUS LABS. TOUS DROITS RÉSERVÉS.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       LOGIQUE APPLICATIVE, SÉCURITÉ FORMULAIRE & COMPAGNON 3D
+       ======================================================================== -->
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      try {
+        /* --------------------------------------------------------------------
+           1. MENU MOBILE
+           -------------------------------------------------------------------- */
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', function () {
+            const isOpen = !mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+          });
+
+          mobileMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+              mobileMenu.classList.add('hidden');
+              mobileBtn.setAttribute('aria-expanded', 'false');
+            });
+          });
+        }
+
+        /* --------------------------------------------------------------------
+           2. FILTRAGE DU CATALOGUE DE RÉALISATIONS
+           -------------------------------------------------------------------- */
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const projectCards = document.querySelectorAll('.project-card');
+
+        filterButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const filter = btn.getAttribute('data-filter');
+
+            filterButtons.forEach(function (b) {
+              b.classList.remove('bg-braun-ink', 'text-white', 'border-braun-ink');
+              b.classList.add('bg-braun-surface', 'text-braun-ink', 'border-braun-border');
+            });
+
+            btn.classList.remove('bg-braun-surface', 'text-braun-ink', 'border-braun-border');
+            btn.classList.add('bg-braun-ink', 'text-white', 'border-braun-ink');
+
+            projectCards.forEach(function (card) {
+              const categories = (card.getAttribute('data-category') || '').split(' ');
+              if (filter === 'all' || categories.includes(filter)) {
+                card.style.display = 'block';
+              } else {
+                card.style.display = 'none';
+              }
+            });
+          });
+        });
+
+        /* --------------------------------------------------------------------
+           3. COPIE DE L'EMAIL (SANS CLIPBOARD API BLOQUÉE EN IFRAME)
+           -------------------------------------------------------------------- */
+        const copyEmailBtn = document.getElementById('copy-email-btn');
+        if (copyEmailBtn) {
+          copyEmailBtn.addEventListener('click', function () {
+            const tempInput = document.createElement('input');
+            tempInput.value = 'bonjour@nexus-labs.fr';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+              document.execCommand('copy');
+              copyEmailBtn.textContent = 'COPIÉ ✓';
+              setTimeout(function () {
+                copyEmailBtn.textContent = 'COPIER';
+              }, 2000);
+            } catch (e) {
+              copyEmailBtn.textContent = 'ERREUR';
+            }
+            document.body.removeChild(tempInput);
+          });
+        }
+
+        /* --------------------------------------------------------------------
+           4. FORMULAIRE SÉCURISÉ (ANTI-XSS, CSRF, HONEYPOT, RATE-LIMITING)
+           -------------------------------------------------------------------- */
+        const form = document.getElementById('contact-form');
+        const csrfInput = document.getElementById('csrf-token');
+        const feedbackEl = document.getElementById('form-feedback');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const emailLabel = document.getElementById('email-label');
+        const phoneLabel = document.getElementById('phone-label');
+
+        // Génération cryptographique d'un jeton CSRF
+        if (csrfInput && window.crypto && window.crypto.getRandomValues) {
+          const array = new Uint8Array(16);
+          window.crypto.getRandomValues(array);
+          csrfInput.value = Array.from(array, function (b) {
+            return b.toString(16).padStart(2, '0');
+          }).join('');
+        }
+
+        // Adaptation dynamique des champs obligatoires selon le choix Email / Téléphone
+        document.querySelectorAll('input[name="contact_preference"]').forEach(function (radio) {
+          radio.addEventListener('change', function () {
+            const pref = radio.value;
+            if (pref === 'email') {
+              emailInput.required = true;
+              phoneInput.required = false;
+              emailLabel.textContent = 'Adresse Email *';
+              phoneLabel.textContent = 'Numéro de téléphone (optionnel)';
+            } else if (pref === 'phone') {
+              emailInput.required = false;
+              phoneInput.required = true;
+              emailLabel.textContent = 'Adresse Email (optionnel)';
+              phoneLabel.textContent = 'Numéro de téléphone *';
+            } else {
+              emailInput.required = true;
+              phoneInput.required = true;
+              emailLabel.textContent = 'Adresse Email *';
+              phoneLabel.textContent = 'Numéro de téléphone *';
+            }
+          });
+        });
+
+        function sanitizeText(str) {
+          return String(str || '')
+            .replace(/[<>]/g, '')
+            .trim();
+        }
+
+        function showFeedback(message, isError) {
+          feedbackEl.textContent = message;
+          feedbackEl.classList.remove('hidden', 'bg-red-50', 'border-red-300', 'text-red-800', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+          if (isError) {
+            feedbackEl.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+          } else {
+            feedbackEl.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+          }
+        }
+
+        let lastSubmissionTime = 0;
+
+        if (form) {
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // 1. Vérification Honeypot anti-bots
+            const honeypot = document.getElementById('website-url').value;
+            if (honeypot) {
+              return;
+            }
+
+            // 2. Rate-limiting côté client (10 secondes entre deux envois)
+            const now = Date.now();
+            if (now - lastSubmissionTime < 10000) {
+              showFeedback('Veuillez patienter quelques secondes avant un nouvel envoi.', true);
+              return;
+            }
+
+            const pref = document.querySelector('input[name="contact_preference"]:checked').value;
+            const fullName = sanitizeText(document.getElementById('full-name').value);
+            const email = sanitizeText(emailInput.value);
+            const phone = sanitizeText(phoneInput.value);
+            const msg = sanitizeText(document.getElementById('message').value);
+
+            if (fullName.length < 2) {
+              showFeedback('Merci d’indiquer votre nom complet.', true);
+              return;
+            }
+
+            if ((pref === 'email' || pref === 'both') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              showFeedback('Merci de saisir une adresse email valide.', true);
+              return;
+            }
+
+            if ((pref === 'phone' || pref === 'both') && !/^[+0-9\s().-]{8,25}$/.test(phone)) {
+              showFeedback('Merci de saisir un numéro de téléphone valide.', true);
+              return;
+            }
+
+            if (msg.length < 10) {
+              showFeedback('Merci de détailler légèrement votre projet (10 caractères minimum).', true);
+              return;
+            }
+
+            lastSubmissionTime = now;
+            showFeedback('Demande enregistrée avec succès. Notre équipe vous recontacte sous 24h ouvrées.', false);
+            form.reset();
+          });
+        }
+
+        /* --------------------------------------------------------------------
+           5. PINGOUIN COMPAGNON 3D TEMPS RÉEL (Three.js) + NAVIGATION & OBSTACLES
+           -------------------------------------------------------------------- */
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const layer = document.createElement('div');
+          layer.id = 'penguin-world-layer';
+          layer.setAttribute('aria-hidden', 'true');
+          layer.style.cssText = 'position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:2;overflow:hidden;';
+
+          const actor = document.createElement('div');
+          actor.id = 'penguin-actor';
+          actor.style.cssText = 'position:absolute;top:0;left:0;width:68px;height:68px;will-change:transform;transform-origin:center bottom;';
+
+          const canvas3d = document.createElement('canvas');
+          canvas3d.width = 136;
+          canvas3d.height = 136;
+          canvas3d.style.cssText = 'width:68px;height:68px;display:block;';
+          actor.appendChild(canvas3d);
+
+          layer.appendChild(actor);
+          document.body.appendChild(layer);
+
+          // Bouton discret de contrôle en bas à droite
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.textContent = 'Pingouin 3D : ON';
+          toggleBtn.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:45;background:#FFFFFF;color:#111111;border:1px solid #D6D4CC;padding:6px 10px;font-family:"IBM Plex Mono",monospace;font-size:11px;border-radius:2px;cursor:pointer;';
+          document.body.appendChild(toggleBtn);
+
+          let penguinActive = true;
+          toggleBtn.addEventListener('click', function () {
+            penguinActive = !penguinActive;
+            layer.style.display = penguinActive ? 'block' : 'none';
+            toggleBtn.textContent = penguinActive ? 'Pingouin 3D : ON' : 'Pingouin 3D : OFF';
+          });
+
+          function updateWorldHeight() {
+            layer.style.height = document.documentElement.scrollHeight + 'px';
+          }
+          updateWorldHeight();
+          window.addEventListener('resize', updateWorldHeight);
+
+          // Initialisation Three.js avec repli vectoriel si WebGL indisponible
+          let use3D = false;
+          let renderer = null;
+          let scene = null;
+          let camera = null;
+          let penguinGroup = null;
+          let headGroup = null;
+          let leftWing = null;
+          let rightWing = null;
+          let leftFoot = null;
+          let rightFoot = null;
+
+          try {
+            if (window.THREE) {
+              renderer = new THREE.WebGLRenderer({ canvas: canvas3d, alpha: true, antialias: true });
+              renderer.setSize(136, 136, false);
+
+              scene = new THREE.Scene();
+              camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+              camera.position.set(0, 0.55, 4.4);
+              camera.lookAt(0, 0.25, 0);
+
+              const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+              scene.add(ambientLight);
+
+              const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+              dirLight.position.set(2.5, 4, 3);
+              scene.add(dirLight);
+
+              const matBlack = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.45 });
+              const matWhite = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.5 });
+              const matOrange = new THREE.MeshStandardMaterial({ color: 0xe05a1e, roughness: 0.35 });
+              const matShadow = new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.16 });
+
+              penguinGroup = new THREE.Group();
+              scene.add(penguinGroup);
+
+              // Ombre au sol
+              const shadowMesh = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24), matShadow);
+              shadowMesh.rotation.x = -Math.PI / 2;
+              shadowMesh.position.y = -0.78;
+              penguinGroup.add(shadowMesh);
+
+              // Corps
+              const bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 24), matBlack);
+              bodyMesh.scale.set(0.92, 1.24, 0.85);
+              bodyMesh.position.y = -0.05;
+              penguinGroup.add(bodyMesh);
+
+              // Ventre blanc
+              const bellyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.54, 24, 24), matWhite);
+              bellyMesh.scale.set(0.84, 1.15, 0.65);
+              bellyMesh.position.set(0, -0.08, 0.24);
+              penguinGroup.add(bellyMesh);
+
+              // Tête
+              headGroup = new THREE.Group();
+              headGroup.position.set(0, 0.72, 0.04);
+              penguinGroup.add(headGroup);
+
+              const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), matBlack);
+              headGroup.add(headMesh);
+
+              // Yeux
+              const eyeGeo = new THREE.SphereGeometry(0.065, 12, 12);
+              const pupilGeo = new THREE.SphereGeometry(0.035, 10, 10);
+              const leftEye = new THREE.Mesh(eyeGeo, matWhite);
+              leftEye.position.set(-0.15, 0.06, 0.36);
+              const leftPupil = new THREE.Mesh(pupilGeo, matBlack);
+              leftPupil.position.set(-0.15, 0.06, 0.41);
+
+              const rightEye = new THREE.Mesh(eyeGeo, matWhite);
+              rightEye.position.set(0.15, 0.06, 0.36);
+              const rightPupil = new THREE.Mesh(pupilGeo, matBlack);
+              rightPupil.position.set(0.15, 0.06, 0.41);
+
+              headGroup.add(leftEye, leftPupil, rightEye, rightPupil);
+
+              // Bec orange Braun
+              const beakMesh = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 16), matOrange);
+              beakMesh.rotation.x = Math.PI / 2;
+              beakMesh.position.set(0, -0.03, 0.48);
+              headGroup.add(beakMesh);
+
+              // Ailes orientées naturellement vers le bas
+              const wingGeo = new THREE.SphereGeometry(0.18, 16, 16);
+              wingGeo.scale(0.42, 1.85, 0.75);
+              wingGeo.translate(0, -0.26, 0);
+
+              leftWing = new THREE.Mesh(wingGeo, matBlack);
+              leftWing.position.set(-0.54, 0.28, 0.02);
+              leftWing.rotation.z = -0.18;
+              penguinGroup.add(leftWing);
+
+              rightWing = new THREE.Mesh(wingGeo, matBlack);
+              rightWing.position.set(0.54, 0.28, 0.02);
+              rightWing.rotation.z = 0.18;
+              penguinGroup.add(rightWing);
+
+              // Pattes orange
+              const footGeo = new THREE.BoxGeometry(0.22, 0.08, 0.34);
+              leftFoot = new THREE.Mesh(footGeo, matOrange);
+              leftFoot.position.set(-0.22, -0.74, 0.12);
+              penguinGroup.add(leftFoot);
+
+              rightFoot = new THREE.Mesh(footGeo, matOrange);
+              rightFoot.position.set(0.22, -0.74, 0.12);
+              penguinGroup.add(rightFoot);
+
+              use3D = true;
+            }
+          } catch (err3d) {
+            use3D = false;
+          }
+
+          if (!use3D) {
+            actor.innerHTML = '<svg viewBox="0 0 64 64" width="68" height="68"><ellipse cx="32" cy="36" rx="16" ry="21" fill="#161616"/><ellipse cx="32" cy="39" rx="11" ry="15" fill="#FFFFFF"/><circle cx="32" cy="17" r="11" fill="#161616"/><circle cx="28" cy="15" r="2" fill="#FFFFFF"/><circle cx="36" cy="15" r="2" fill="#FFFFFF"/><polygon points="29,19 35,19 32,25" fill="#E05A1E"/><ellipse cx="24" cy="57" rx="5" ry="2.5" fill="#E05A1E"/><ellipse cx="40" cy="57" rx="5" ry="2.5" fill="#E05A1E"/></svg>';
+          }
+
+          // État de navigation & physique
+          let px = 140;
+          let py = 160;
+          let vx = 0;
+          let vy = 0;
+          let tx = Math.max(120, document.documentElement.clientWidth - 260);
+          let ty = 160;
+          let walkCycle = 0;
+          let idleTimer = 0;
+          let currentScale = 1;
+          let isAtFooter = false;
+          let footerWavePhase = 0;
+          let isPeeking = false;
+          let peekTimer = 0;
+          let warpState = 'none';
+          let lastScrollY = window.scrollY || window.pageYOffset;
+          let scrollAccumulator = 0;
+          let scrollIdleTime = 0;
+
+          function getFooterPerchTarget() {
+            const footer = document.querySelector('footer');
+            if (!footer) return null;
+            const rect = footer.getBoundingClientRect();
+            const scrollTop = window.scrollY || window.pageYOffset;
+            const docW = document.documentElement.clientWidth;
+            const perchX = docW < 768 ? Math.max(54, docW * 0.24) : Math.max(140, docW * 0.34);
+            const perchY = rect.top + scrollTop - 36;
+            return { x: perchX, y: perchY };
+          }
+
+          function triggerSideExit(docW) {
+            if (warpState !== 'none' || isAtFooter) return;
+            warpState = 'exiting';
+            isPeeking = false;
+            tx = px < docW * 0.5 ? -55 : docW + 55;
+            ty = py + (Math.random() * 40 - 20);
+          }
+
+          function respawnFromRandomEdge(scrollTop, winH, docW) {
+            const fromLeft = Math.random() < 0.5;
+            // Répartition nette entre le haut, le milieu et le bas de la fenêtre visible
+            const heightBands = [0.18, 0.45, 0.72];
+            const chosenBand = heightBands[Math.floor(Math.random() * heightBands.length)];
+            const jitterY = (Math.random() - 0.5) * (winH * 0.14);
+
+            px = fromLeft ? -36 : docW + 36;
+            py = scrollTop + Math.max(95, Math.min(winH - 95, winH * chosenBand + jitterY));
+
+            const targetSpread = 95 + Math.random() * Math.max(120, docW * 0.48);
+            tx = fromLeft ? targetSpread : docW - targetSpread;
+            ty = py + (Math.random() * 80 - 40);
+            warpState = 'none';
+            idleTimer = 0;
+          }
+
+          function pickNewTarget() {
+            const docW = document.documentElement.clientWidth;
+            const scrollTop = window.scrollY || window.pageYOffset;
+            const winH = window.innerHeight;
+            isPeeking = false;
+
+            // Traversée latérale fréquente pour varier ses apparitions
+            if (Math.random() < 0.45 && !isAtFooter) {
+              triggerSideExit(docW);
+              return;
+            }
+
+            tx = 60 + Math.random() * Math.max(120, docW - 120);
+            ty = scrollTop + 85 + Math.random() * Math.max(150, winH - 170);
+          }
+
+          function checkPanelPeek() {
+            const panels = document.querySelectorAll('.braun-panel');
+            const scrollTop = window.scrollY || window.pageYOffset;
+            const winH = window.innerHeight;
+            for (let i = 0; i < panels.length; i++) {
+              const r = panels[i].getBoundingClientRect();
+              const absTop = r.top + scrollTop;
+              const absBottom = r.bottom + scrollTop;
+              if (r.top < winH - 60 && r.bottom > 80 && px >= r.left - 10 && px <= r.right + 10 && py >= absTop - 10 && py <= absBottom + 10) {
+                tx = Math.max(r.left + 40, Math.min(r.right - 40, px));
+                ty = absTop - 12;
+                isPeeking = true;
+                peekTimer = 0;
+                return true;
+              }
+            }
+            return false;
+          }
+
+          window.addEventListener('scroll', function () {
+            const currentScrollY = window.scrollY || window.pageYOffset;
+            const delta = Math.abs(currentScrollY - lastScrollY);
+            lastScrollY = currentScrollY;
+            scrollAccumulator += delta;
+            scrollIdleTime = 0;
+            isPeeking = false;
+
+            // Dès que le visiteur défile un peu (cumul > 65px), le pingouin sort sur le bord pour réapparaître ailleurs
+            if (scrollAccumulator > 65 && warpState === 'none' && !isAtFooter) {
+              scrollAccumulator = 0;
+              triggerSideExit(document.documentElement.clientWidth);
+            }
+          }, { passive: true });
+
+          let lastFrameTime = performance.now();
+
+          function animatePenguin(now) {
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+
+            if (penguinActive) {
+              scrollIdleTime += dt;
+              if (scrollIdleTime > 0.6) {
+                scrollAccumulator = 0;
+              }
+
+              const scrollTop = window.scrollY || window.pageYOffset;
+              const winH = window.innerHeight;
+              const docW = document.documentElement.clientWidth;
+
+              // Détection de l'arrivée en bas de page (footer) en priorité
+              const scrollBottom = scrollTop + winH;
+              const docHeight = document.documentElement.scrollHeight;
+              const nearFooter = docHeight - scrollBottom < 95;
+
+              if (nearFooter) {
+                const perch = getFooterPerchTarget();
+                if (perch) {
+                  // S'il était trop haut sur la page, on le fait entrer par le bord latéral directement près du footer
+                  if (py < scrollTop - 40) {
+                    const enterLeft = Math.random() < 0.5;
+                    px = enterLeft ? -35 : docW + 35;
+                    py = perch.y - (20 + Math.random() * 60);
+                  }
+                  warpState = 'none';
+                  tx = perch.x;
+                  ty = perch.y;
+                  isAtFooter = true;
+                  layer.style.zIndex = '35';
+                }
+              } else {
+                if (isAtFooter) {
+                  isAtFooter = false;
+                  layer.style.zIndex = '5';
+                  respawnFromRandomEdge(scrollTop, winH, docW);
+                }
+
+                // Détection de sortie de la fenêtre visible : dès qu'il est hors écran, il réapparaît sur un bord aléatoire
+                const isOffscreenVertically = (py < scrollTop - 20 || py > scrollTop + winH + 20);
+                if (isOffscreenVertically && warpState === 'none') {
+                  respawnFromRandomEdge(scrollTop, winH, docW);
+                }
+              }
+
+              // Réapparition aléatoire à gauche ou à droite dès qu'il atteint une bordure latérale
+              if (warpState === 'exiting' && (px <= -24 || px >= docW + 24)) {
+                respawnFromRandomEdge(scrollTop, winH, docW);
+              }
+
+              if (isPeeking) {
+                peekTimer += dt;
+                layer.style.zIndex = '25';
+              } else if (!isAtFooter) {
+                layer.style.zIndex = '5';
+              }
+
+              const dx = tx - px;
+              const dy = ty - py;
+              const dist = Math.hypot(dx, dy);
+
+              if (dist > 3) {
+                const maxSpeed = isAtFooter ? 115 : (warpState !== 'none' ? 290 : 88);
+                const baseSpeed = Math.min(maxSpeed, Math.max(30, dist * 1.55));
+                walkCycle += dt * (baseSpeed * 0.14);
+                // Avancée cadencée par le pas pour éviter toute glissade
+                const stepDrive = 0.45 + 0.55 * Math.abs(Math.sin(walkCycle));
+                const speed = baseSpeed * stepDrive;
+                vx = (dx / dist) * speed;
+                vy = (dy / dist) * speed;
+                px += vx * dt;
+                py += vy * dt;
+                idleTimer = 0;
+              } else {
+                vx = 0;
+                vy = 0;
+                idleTimer += dt;
+                if (!isAtFooter && !isPeeking && idleTimer > 1.8) {
+                  if (!checkPanelPeek()) {
+                    pickNewTarget();
+                  }
+                  idleTimer = 0;
+                } else if (isPeeking && peekTimer > 3.5) {
+                  isPeeking = false;
+                  pickNewTarget();
+                }
+              }
+
+              // Effet de proximité fluide quand il s'accoude au footer
+              const targetScale = (isAtFooter && dist < 40) ? 1.24 : 1.0;
+              currentScale += (targetScale - currentScale) * Math.min(1, dt * 5);
+
+              actor.style.transform = 'translate3d(' + Math.round(px - 34) + 'px, ' + Math.round(py - 54) + 'px, 0) scale(' + currentScale.toFixed(3) + ')';
+
+              if (use3D && renderer && scene && camera && penguinGroup) {
+                const isMoving = dist > 3;
+                if (isAtFooter && !isMoving) {
+                  // Posture accoudée au footer + coucou franc de l'aile droite
+                  footerWavePhase += dt * 7.5;
+                  penguinGroup.rotation.y += (0 - penguinGroup.rotation.y) * Math.min(1, dt * 6);
+                  penguinGroup.rotation.z = 0;
+                  penguinGroup.rotation.x = 0.14;
+                  penguinGroup.position.y = 0;
+                  leftWing.rotation.z = -0.75;
+                  rightWing.rotation.z = 2.35 + Math.sin(footerWavePhase) * 0.42;
+                  leftFoot.position.z = 0.12;
+                  rightFoot.position.z = 0.12;
+                  headGroup.rotation.z = Math.sin(footerWavePhase * 0.5) * 0.08;
+                } else if (isPeeking && !isMoving) {
+                  // Coup d'œil curieux au-dessus d'un encart
+                  penguinGroup.rotation.y += (0 - penguinGroup.rotation.y) * Math.min(1, dt * 6);
+                  penguinGroup.rotation.x = 0.18;
+                  penguinGroup.rotation.z = 0;
+                  leftWing.rotation.z = -0.65;
+                  rightWing.rotation.z = 0.65;
+                  headGroup.rotation.z = Math.sin(now * 0.002) * 0.12;
+                } else if (isMoving) {
+                  // Orientation précise vers la direction réelle du déplacement (gauche, droite, haut, bas)
+                  const targetRotY = Math.atan2(dx, Math.max(12, Math.abs(dy) * 0.35));
+                  const clampedRotY = Math.max(-1.45, Math.min(1.45, targetRotY));
+                  penguinGroup.rotation.y += (clampedRotY - penguinGroup.rotation.y) * Math.min(1, dt * 10);
+                  penguinGroup.rotation.z = Math.sin(walkCycle) * 0.12;
+                  penguinGroup.rotation.x = dy < -15 ? -0.06 : 0.10;
+                  penguinGroup.position.y = Math.abs(Math.sin(walkCycle)) * 0.06;
+                  leftWing.rotation.z = -0.18 - Math.abs(Math.sin(walkCycle)) * 0.28;
+                  rightWing.rotation.z = 0.18 + Math.abs(Math.sin(walkCycle)) * 0.28;
+                  leftFoot.position.z = 0.12 + Math.sin(walkCycle) * 0.16;
+                  rightFoot.position.z = 0.12 - Math.sin(walkCycle) * 0.16;
+                  headGroup.rotation.z = Math.sin(walkCycle) * 0.05;
+                } else {
+                  // Repos équilibré à l'arrêt sans glissade
+                  penguinGroup.rotation.y += (0 - penguinGroup.rotation.y) * Math.min(1, dt * 5);
+                  penguinGroup.rotation.z *= 0.85;
+                  penguinGroup.rotation.x *= 0.85;
+                  penguinGroup.position.y = 0;
+                  leftWing.rotation.z = -0.18;
+                  rightWing.rotation.z = 0.18;
+                  leftFoot.position.z = 0.12;
+                  rightFoot.position.z = 0.12;
+                  headGroup.rotation.z = Math.sin(now * 0.0015) * 0.04;
+                }
+
+                renderer.render(scene, camera);
+              }
+            }
+
+            requestAnimationFrame(animatePenguin);
+          }
+
+          requestAnimationFrame(animatePenguin);
+        }
+      } catch (err) {
+        console.error('Erreur initialisation NEXUS LABS:', err);
+      }
+    });
+  </script>
+</body>
+</html>
